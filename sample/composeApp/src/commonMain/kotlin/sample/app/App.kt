@@ -29,6 +29,7 @@ import sample.app.components.ThemeSwitcher
 import sample.app.theme.AppTheme
 import sample.app.theme.ThemeState
 import sample.app.theme.rememberThemeState
+import sample.app.ui.systemInsetsPadding
 
 @Composable
 fun App() {
@@ -100,15 +101,16 @@ private fun AppContent(themeState: ThemeState) {
         )
     }
 
+    // Edge-to-edge container that fills the entire screen
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppTheme.colors.background),
-        contentAlignment = Alignment.Center
+            .background(AppTheme.colors.background)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .systemInsetsPadding() // Apply system insets padding
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
