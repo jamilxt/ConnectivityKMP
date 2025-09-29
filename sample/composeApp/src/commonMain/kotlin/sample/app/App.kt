@@ -4,10 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -86,38 +92,143 @@ fun App() {
     ) {
         Column(
             modifier = Modifier
-                .background(
-                    statusColor.copy(alpha = 0.1f),
-                    RoundedCornerShape(16.dp)
-                )
-                .padding(32.dp),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            BasicText(
-                text = statusText,
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = statusColor
-                )
-            )
+            Spacer(modifier = Modifier.height(32.dp))
 
-            BasicText(
-                text = description,
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    color = Color.White
+            // Main Status Card
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        statusColor.copy(alpha = 0.1f),
+                        RoundedCornerShape(16.dp)
+                    )
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                BasicText(
+                    text = statusText,
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = statusColor
+                    )
                 )
-            )
 
-            BasicText(
-                text = "Status: ${networkStatus::class.simpleName}",
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    color = Color.Gray
+                BasicText(
+                    text = description,
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        color = Color.White
+                    )
                 )
-            )
+
+                BasicText(
+                    text = "Status: ${networkStatus::class.simpleName}",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        color = Color.Gray
+                    )
+                )
+            }
+
+            // Test Information Card
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Color(0xFF1E1E1E),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                BasicText(
+                    text = "🧪 Testing Information",
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+
+                BasicText(
+                    text = NetworkTestUtils.getTestDescription(networkStatus),
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        color = Color.White
+                    )
+                )
+
+                BasicText(
+                    text = "💡 ${NetworkTestUtils.getTestingRecommendation(networkStatus)}",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        color = Color(0xFFBBBBBB)
+                    )
+                )
+            }
+
+            // Connection Details Card
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Color(0xFF2D2D2D),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BasicText(
+                    text = "📊 Connection Details",
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    BasicText(
+                        text = "Internet Access:",
+                        style = TextStyle(fontSize = 14.sp, color = Color.Gray)
+                    )
+                    BasicText(
+                        text = if (NetworkTestUtils.hasInternetAccess(networkStatus)) "✅ Yes" else "❌ No",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            color = if (NetworkTestUtils.hasInternetAccess(networkStatus)) Color.Green else Color.Red
+                        )
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    BasicText(
+                        text = "Network Interface:",
+                        style = TextStyle(fontSize = 14.sp, color = Color.Gray)
+                    )
+                    BasicText(
+                        text = if (NetworkTestUtils.hasNetworkInterface(networkStatus)) "✅ Active" else "❌ Inactive",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            color = if (NetworkTestUtils.hasNetworkInterface(networkStatus)) Color.Green else Color.Red
+                        )
+                    )
+                }
+            }
         }
     }
 }
