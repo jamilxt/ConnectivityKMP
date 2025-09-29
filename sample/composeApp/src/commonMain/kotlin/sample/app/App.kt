@@ -25,31 +25,47 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import my.connectivity.kmp.data.model.NetworkStatus
 import my.connectivity.kmp.rememberNetworkStatus
+import sample.app.components.ThemeSwitcher
+import sample.app.theme.AppTheme
+import sample.app.theme.ThemeState
+import sample.app.theme.rememberThemeState
 
 @Composable
 fun App() {
+    val themeState = rememberThemeState()
+
+    AppTheme(themeState = themeState) {
+        AppContent(themeState = themeState)
+    }
+}
+
+@Composable
+private fun AppContent(themeState: ThemeState) {
     // get the Network Status
     val networkStatus by rememberNetworkStatus()
+
+    // Add connectivity tester for logging
+    ConnectivityTester()
 
     val (statusText, statusColor, description) = when (networkStatus) {
         NetworkStatus.Available -> Triple(
             "🟢 Connected",
-            Color(0xFF4CAF50),
+            AppTheme.colors.success,
             "Internet connection is working properly"
         )
         NetworkStatus.Slow -> Triple(
             "🟡 Slow Connection",
-            Color(0xFFFF9800),
+            AppTheme.colors.warning,
             "Connected but experiencing slow speeds"
         )
         NetworkStatus.WifiConnectedNoInternet -> Triple(
             "🔶 WiFi Connected - No Internet",
-            Color(0xFFFF5722),
+            AppTheme.colors.error,
             "Connected to WiFi but no internet access"
         )
         NetworkStatus.CellularConnectedNoInternet -> Triple(
             "📶 Cellular Connected - No Internet",
-            Color(0xFFFF5722),
+            AppTheme.colors.error,
             "Connected to cellular network but no internet access"
         )
         NetworkStatus.ConnectedNoData -> Triple(
@@ -64,7 +80,7 @@ fun App() {
         )
         NetworkStatus.NoInternet -> Triple(
             "🔴 No Internet",
-            Color(0xFFF44336),
+            AppTheme.colors.error,
             "No internet connection available"
         )
         NetworkStatus.Lost -> Triple(
@@ -74,12 +90,12 @@ fun App() {
         )
         NetworkStatus.Losing -> Triple(
             "⚡ Connection Unstable",
-            Color(0xFFFF6F00),
+            AppTheme.colors.warning,
             "Network connection is becoming unstable"
         )
         NetworkStatus.Unavailable -> Triple(
             "❌ Network Unavailable",
-            Color(0xFF424242),
+            AppTheme.colors.secondary,
             "No network interface available"
         )
     }
@@ -87,7 +103,7 @@ fun App() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(AppTheme.colors.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -98,7 +114,25 @@ fun App() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            // Theme Switcher Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BasicText(
+                    text = "ConnectivityKMP",
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AppTheme.colors.onBackground
+                    )
+                )
+
+                ThemeSwitcher(themeState = themeState)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Main Status Card
             Column(
@@ -125,7 +159,7 @@ fun App() {
                     text = description,
                     style = TextStyle(
                         fontSize = 16.sp,
-                        color = Color.White
+                        color = AppTheme.colors.onSurface
                     )
                 )
 
@@ -133,7 +167,7 @@ fun App() {
                     text = "Status: ${networkStatus::class.simpleName}",
                     style = TextStyle(
                         fontSize = 12.sp,
-                        color = Color.Gray
+                        color = AppTheme.colors.onSurfaceVariant
                     )
                 )
             }
@@ -143,7 +177,7 @@ fun App() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Color(0xFF1E1E1E),
+                        AppTheme.colors.surface,
                         RoundedCornerShape(12.dp)
                     )
                     .padding(16.dp),
@@ -154,7 +188,7 @@ fun App() {
                     style = TextStyle(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = AppTheme.colors.onSurface
                     )
                 )
 
@@ -162,7 +196,7 @@ fun App() {
                     text = NetworkTestUtils.getTestDescription(networkStatus),
                     style = TextStyle(
                         fontSize = 14.sp,
-                        color = Color.White
+                        color = AppTheme.colors.onSurface
                     )
                 )
 
@@ -170,7 +204,7 @@ fun App() {
                     text = "💡 ${NetworkTestUtils.getTestingRecommendation(networkStatus)}",
                     style = TextStyle(
                         fontSize = 12.sp,
-                        color = Color(0xFFBBBBBB)
+                        color = AppTheme.colors.onSurfaceVariant
                     )
                 )
             }
@@ -180,7 +214,7 @@ fun App() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Color(0xFF2D2D2D),
+                        AppTheme.colors.surfaceVariant,
                         RoundedCornerShape(12.dp)
                     )
                     .padding(16.dp),
@@ -191,7 +225,7 @@ fun App() {
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = AppTheme.colors.onSurface
                     )
                 )
 
@@ -201,13 +235,14 @@ fun App() {
                 ) {
                     BasicText(
                         text = "Internet Access:",
-                        style = TextStyle(fontSize = 14.sp, color = Color.Gray)
+                        style = TextStyle(fontSize = 14.sp, color = AppTheme.colors.onSurfaceVariant)
                     )
                     BasicText(
                         text = if (NetworkTestUtils.hasInternetAccess(networkStatus)) "✅ Yes" else "❌ No",
                         style = TextStyle(
                             fontSize = 14.sp,
-                            color = if (NetworkTestUtils.hasInternetAccess(networkStatus)) Color.Green else Color.Red
+                            color = if (NetworkTestUtils.hasInternetAccess(networkStatus))
+                                AppTheme.colors.success else AppTheme.colors.error
                         )
                     )
                 }
@@ -218,13 +253,14 @@ fun App() {
                 ) {
                     BasicText(
                         text = "Network Interface:",
-                        style = TextStyle(fontSize = 14.sp, color = Color.Gray)
+                        style = TextStyle(fontSize = 14.sp, color = AppTheme.colors.onSurfaceVariant)
                     )
                     BasicText(
                         text = if (NetworkTestUtils.hasNetworkInterface(networkStatus)) "✅ Active" else "❌ Inactive",
                         style = TextStyle(
                             fontSize = 14.sp,
-                            color = if (NetworkTestUtils.hasNetworkInterface(networkStatus)) Color.Green else Color.Red
+                            color = if (NetworkTestUtils.hasNetworkInterface(networkStatus))
+                                AppTheme.colors.success else AppTheme.colors.error
                         )
                     )
                 }
