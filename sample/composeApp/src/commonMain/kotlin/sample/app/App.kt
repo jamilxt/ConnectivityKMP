@@ -45,9 +45,6 @@ private fun AppContent(themeState: ThemeState) {
     // get the Network Status
     val networkStatus by rememberNetworkStatus()
 
-    // Add connectivity tester for logging
-    ConnectivityTester()
-
     val (statusText, statusColor, description) = when (networkStatus) {
         NetworkStatus.Available -> Triple(
             "🟢 Connected",
